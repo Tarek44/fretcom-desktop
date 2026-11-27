@@ -1,0 +1,18 @@
+[package]
+name = "fretcom"
+version = "1.0.0"
+description = "FretCom, la bourse de fret pilotee par l'IA"
+authors = ["FretCom"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "s"
+codegen-units = 1
