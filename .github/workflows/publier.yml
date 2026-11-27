@@ -1,12 +1,12 @@
 # Fabrique l'application de bureau FretCom pour Mac (Apple Silicon et Intel, un seul .dmg)
 # et pour Windows (installateur .exe), puis la publie dans une version GitHub.
-# Lancement : onglet Actions > "Publier FretCom bureau" > Run workflow, ou en poussant une etiquette v1.0.1.
+# Lancement : onglet Actions > "Publier FretCom bureau" > Run workflow, ou a chaque envoi sur la branche main.
 name: Publier FretCom bureau
 
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions:
   contents: write
