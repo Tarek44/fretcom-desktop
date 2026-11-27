@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "notifications-site",
-  "description": "La page de l'application peut afficher des notifications systeme, et rien d'autre.",
+  "description": "La page de l'application peut afficher des notifications systeme, le nombre d'alertes non lues sur l'icone et faire clignoter la barre des taches, et rien d'autre.",
   "windows": [
     "main"
   ],
@@ -12,6 +12,8 @@
   },
   "permissions": [
     "core:default",
-    "notification:default"
+    "notification:default",
+    "core:window:allow-set-badge-count",
+    "core:window:allow-request-user-attention"
   ]
 }

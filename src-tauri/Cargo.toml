@@ -1,6 +1,6 @@
 [package]
 name = "fretcom"
-version = "1.0.3"
+version = "1.0.4"
 description = "FretCom, la bourse de fret pilotee par l'IA"
 authors = ["FretCom"]
 edition = "2021"
