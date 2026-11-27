@@ -1,7 +1,7 @@
 {
   "name": "fretcom-desktop",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Application de bureau FretCom (Mac et Windows), fenetre native sur app.fretcom.ch",
   "scripts": {
     "tauri": "tauri"

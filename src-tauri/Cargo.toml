@@ -1,6 +1,6 @@
 [package]
 name = "fretcom"
-version = "1.0.0"
+version = "1.0.1"
 description = "FretCom, la bourse de fret pilotee par l'IA"
 authors = ["FretCom"]
 edition = "2021"
@@ -10,6 +10,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-notification = "2"
 
 [profile.release]
 strip = true

@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "notifications-site",
+  "description": "La page de l'application peut afficher des notifications systeme, et rien d'autre.",
+  "windows": [
+    "main"
+  ],
+  "remote": {
+    "urls": [
+      "https://app.fretcom.ch/*"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "notification:default"
+  ]
+}

@@ -4,6 +4,7 @@
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .run(tauri::generate_context!())
         .expect("FretCom n'a pas pu demarrer");
 }
