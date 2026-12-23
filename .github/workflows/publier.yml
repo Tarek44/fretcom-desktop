@@ -12,7 +12,57 @@ permissions:
   contents: write
 
 jobs:
+  # 23/12/2026 : l'application est vraiment lancee sur Windows et sur Mac avant toute publication.
+  # Une version qui ne s'ouvre pas n'est jamais proposee aux postes deja installes (mise a jour automatique).
+  verifier:
+    strategy:
+      matrix:
+        platform: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+      - run: npm install
+      - name: Icones
+        shell: bash
+        run: |
+          curl -fsSL https://app.fretcom.ch/icon-512.png -o app-icon.png
+          npx tauri icon app-icon.png
+      - name: Compilation sans publication
+        run: npx tauri build --no-bundle
+      - name: Lancement reel sur Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process "src-tauri/target/release/fretcom.exe" -PassThru
+          Start-Sleep -Seconds 40
+          $p.Refresh()
+          if ($p.HasExited) { throw "L'application s'est fermee, code $($p.ExitCode)" }
+          Write-Host "Titre : $($p.MainWindowTitle)"
+          if ($p.MainWindowTitle -notlike "*FretCom*") { throw "Fenetre absente" }
+          $vue = Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*type=renderer*' }
+          if (-not $vue) { throw "La page n'est pas affichee" }
+          Stop-Process -Id $p.Id -Force
+      - name: Lancement reel sur Mac
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          ./src-tauri/target/release/fretcom > sortie.txt 2>&1 &
+          p=$!
+          sleep 40
+          cat sortie.txt
+          kill -0 $p || { echo "L'application s'est fermee"; exit 1; }
+          pgrep -fl WebKit.WebContent || { echo "La page n'est pas affichee"; exit 1; }
+          kill $p
+
   fabriquer:
+    needs: verifier
     strategy:
       fail-fast: false
       matrix:
