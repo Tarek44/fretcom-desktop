@@ -17,7 +17,7 @@ jobs:
   verifier:
     strategy:
       matrix:
-        platform: [macos-latest, windows-latest]
+        platform: [macos-15, windows-latest]
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -67,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
+          - platform: macos-15
             args: --target universal-apple-darwin
             rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
           - platform: windows-latest
@@ -108,6 +108,25 @@ jobs:
           tagName: v__VERSION__
           releaseName: FretCom __VERSION__
           releaseBody: Application de bureau FretCom pour Mac et Windows.
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  # La version ne devient visible que lorsque Mac ET Windows sont prets : jamais de version a moitie.
+  publier:
+    needs: fabriquer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Controle des fichiers puis mise en ligne
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v="v$(jq -r .version src-tauri/tauri.conf.json)"
+          gh release view "$v" --json assets --jq '.assets[].name' | tee fichiers.txt
+          for f in '\.dmg$' '-setup\.exe$' '\.app\.tar\.gz\.sig$' '^latest\.json$'; do grep -qE -- "$f" fichiers.txt || { echo "Manque $f"; exit 1; }; done
+          gh release download "$v" -p latest.json
+          jq -e '.platforms["darwin-aarch64"] and .platforms["darwin-x86_64"] and .platforms["windows-x86_64"]' latest.json
+          jq -r '.platforms[].url' latest.json | tee urls.txt
+          if grep -q untagged urls.txt; then echo "Adresse provisoire dans latest.json"; exit 1; fi
+          gh release edit "$v" --draft=false --latest
